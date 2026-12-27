@@ -539,3 +539,58 @@ function usePantry() {
   findRecipes();
 }
 renderRecipes();
+
+// === Kategorili geniş malzeme listesi ===
+const PANTRY_GROUPS = {
+"🥦 Sebzeler": "Domates,Salatalık,Biber,Kapya biber,Patlıcan,Kabak,Balkabağı,Patates,Tatlı patates,Yer elması,Soğan,Taze soğan,Arpacık soğan,Sarımsak,Pırasa,Havuç,Turp,Kırmızı pancar,Şalgam,Kereviz,Lahana,Kırmızı lahana,Brüksel lahanası,Karnabahar,Brokoli,Alabaş,Ispanak,Pazı,Kara lahana,Marul,Roka,Tere,Semizotu,Maydanoz,Dereotu,Nane,Fesleğen,Kişniş,Enginar,Kuşkonmaz,Bamya,Taze fasulye,Bezelye,Bakla,Mısır,Mantar,Rezene,Hindiba,Molehiya,Kolokas,Gabbar,Ebegümeci,Isırgan,Asma yaprağı,Zeytin,Zencefil,Bambu filizi,Okra",
+"🍎 Meyveler": "Elma,Armut,Ayva,Muz,Portakal,Mandalina,Greyfurt,Limon,Misket limonu,Çilek,Ahududu,Böğürtlen,Yaban mersini,Kızılcık,Dut,Kiraz,Vişne,Kayısı,Şeftali,Nektarin,Erik,İncir,Üzüm,Nar,Kivi,Ananas,Mango,Papaya,Avokado,Karpuz,Kavun,Trabzon hurması,Hurma,Yenidünya,Keçiboynuzu,Hindistan cevizi,Çarkıfelek,Ejder meyvesi,Liçi,Guava,Yıldız meyvesi,Frenk inciri,Kuru üzüm,Kuru kayısı",
+"🌾 Tahıl ve unlular": "Pirinç,Esmer pirinç,Bulgur,Firik,Yulaf,Arpa,Çavdar,Buğday,Karabuğday,Kinoa,Darı,Amarant,Kuskus,İrmik,Un,Tam buğday unu,Mısır unu,Pirinç unu,Nohut unu,Nişasta,Makarna,Erişte,Şehriye,Noodle,Tarhana,Ekmek,Lavaş,Bazlama,Pide,Simit,Tortilla,Yufka,Milföy,Galeta unu",
+"🫘 Baklagil ve yemiş": "Kırmızı mercimek,Yeşil mercimek,Nohut,Kuru fasulye,Barbunya,Börülce,Maş fasulyesi,Kuru bakla,Soya fasulyesi,Siyah fasulye,Tofu,Ceviz,Badem,Fındık,Antep fıstığı,Kaju,Yer fıstığı,Susam,Chia,Keten tohumu,Kabak çekirdeği,Ayçekirdeği,Tahin,Humus,Fıstık ezmesi",
+"🥩 Et ve şarküteri": "Kıyma,Dana kıyma,Kuzu kıyma,Kuşbaşı et,Dana biftek,Kuzu pirzola,Kuzu but,Antrikot,Bonfile,Kaburga,İncik,Ciğer,Yürek,İşkembe,Keçi eti,Tavşan eti,Sucuk,Pastırma,Sosis,Salam",
+"🍗 Tavuk ve kümes": "Tavuk,Tavuk göğsü,Tavuk but,Tavuk kanat,Tavuk ciğeri,Hindi,Hindi kıyma,Ördek,Bıldırcın,Kaz,Yumurta,Bıldırcın yumurtası",
+"🐟 Balık ve deniz ürünü": "Hamsi,Sardalya,İstavrit,Palamut,Lüfer,Levrek,Çupra,Somon,Ton balığı,Uskumru,Mezgit,Barbun,Alabalık,Morina,Kalkan,Orfoz,Karides,Kalamar,Midye,Ahtapot,Yengeç,Istakoz",
+"🥛 Süt ve süt ürünleri": "Süt,Keçi sütü,Koyun sütü,Yoğurt,Süzme yoğurt,Ayran,Kefir,Krema,Kaymak,Tereyağı,Peynir,Beyaz peynir,Lor peyniri,Kaşar,Hellim,Tulum peyniri,Labne,Krem peynir,Mozzarella,Parmesan,Cheddar,Ricotta,Keçi peyniri,Soya sütü,Badem sütü,Soya yoğurdu"
+};
+// Özel çeşit seçilince genel tarifler de eşleşsin
+const ALIAS = {
+  "Peynir": ["Beyaz peynir","Tulum peyniri","Keçi peyniri","Lor peyniri","Mozzarella","Parmesan","Cheddar"],
+  "Kaşar": ["Mozzarella","Cheddar"],
+  "Kıyma": ["Dana kıyma","Kuzu kıyma"],
+  "Tavuk": ["Tavuk göğsü","Tavuk but"],
+  "Yoğurt": ["Süzme yoğurt"],
+  "Biber": ["Kapya biber"],
+  "Soğan": ["Arpacık soğan","Taze soğan"],
+  "Pirinç": ["Esmer pirinç"]
+};
+const listed = Object.values(PANTRY_GROUPS).flatMap(t => t.split(","));
+const others = [...new Set(recipes.flatMap(r => r.ingredients))].filter(i => !listed.includes(i));
+const groups = { ...PANTRY_GROUPS, "🧂 Diğer": others.join(",") };
+document.head.insertAdjacentHTML("beforeend", "<style>#ingredient-list details{width:100%}#ingredient-list summary{font-weight:bold;cursor:pointer;padding:8px 0}#ingredient-list label{display:inline-block;margin:0 6px 8px 0}</style>");
+$("ingredient-list").innerHTML = Object.entries(groups).map(([title, text]) =>
+  `<details><summary>${title}</summary>${[...new Set(text.split(","))].map(i => `<label><input type="checkbox" value="${i}"> ${i}</label>`).join("")}</details>`).join("");
+$("own").addEventListener("input", () => {
+  const searching = $("own").value.trim() !== "";
+  document.querySelectorAll("#ingredient-list details").forEach(d => d.open = searching && [...d.querySelectorAll("label")].some(l => l.style.display !== "none"));
+});
+
+findRecipes = function () {
+  const picked = [...document.querySelectorAll("#ingredient-list input:checked")].map(i => i.value);
+  const own = $("own").value.trim(), results = $("ingredient-results");
+  if (!picked.length && !own) { results.innerHTML = "<p>En az bir malzeme seç veya yaz.</p>"; return; }
+  if (own && !picked.length) picked.push(own);
+  const have = i => picked.some(p => p.toLocaleLowerCase("tr") === i.toLocaleLowerCase("tr")) || (ALIAS[i] || []).some(a => picked.includes(a));
+  const found = recipes.map(r => ({ r, missing: r.ingredients.filter(i => !have(i)) }))
+    .filter(x => x.missing.length < x.r.ingredients.length)
+    .sort((a, b) => a.missing.length - b.missing.length);
+  results.innerHTML = `<button class="main-button" onclick="askSelected()">✨ Seçtiklerimle yapay zekâya sor</button>
+    <h3>${found.length} tarif bulundu</h3>` +
+    (found.length ? found.slice(0, 40).map(x => card(x.r, `<p>${x.missing.length ? "Eksik: " + x.missing.join(", ") : "✅ Ana malzemeler sende"}</p>`)).join("")
+      : `<p>Bu malzemeyle hazır tarif yok. ${webLink(picked.join(" "))}</p>`);
+};
+function askSelected() {
+  const picked = [...document.querySelectorAll("#ingredient-list input:checked")].map(i => i.value);
+  if (!picked.length) picked.push($("own").value.trim());
+  $("ai-question").value = `Elimde ${picked.join(", ")} var. Ne yapabilirim?`.slice(0, 300);
+  $("ai-question").scrollIntoView({ behavior: "smooth", block: "center" });
+  askAI();
+}
