@@ -117,12 +117,12 @@ details.food-card p{line-height:1.5}
 
 // Alerjenler: malzeme ve yapılış metninden bulunur
 const ALLERGENS = {
-  "Süt": /süt|kefir|yoğurt|yoğurd|peynir|hellim|ayran|tarhana|kaşar|krema|labne|tereyağ|çikolata/,
+  "Süt": /süt|dondurma|kefir|yoğurt|yoğurd|peynir|hellim|ayran|tarhana|kaşar|krema|labne|tereyağ|çikolata/,
   "Yumurta": /yumurta/,
-  "Gluten": /(^|[^a-zçğıöşü])(un|unu|unla|unlu)([^a-zçğıöşü]|$)|makarna|bulgur|erişte|şehriye|tarhana|ekme[kğ]|lavaş|yufka|milföy|bazlama|bisküvi|irmik|yulaf|soya sosu|kuskus|simit|noodle|tortilla|kefirli ekmek/,
+  "Gluten": /(^|[^a-zçğıöşü])(un|unu|unla|unlu)([^a-zçğıöşü]|$)|makarna|bulgur|erişte|şehriye|tarhana|ekme[kğ]|lavaş|yufka|milföy|bazlama|bisküvi|irmik|yulaf|güllaç|kadayıf|(^|[^a-zçğıöşü])buğday|soya sosu|kuskus|simit|noodle|tortilla|kefirli ekmek/,
   "Balık": /ton balığı|somon|levrek|hamsi|palamut|çupra/,
   "Kereviz": /kereviz/,
-  "Kabuklu deniz ürünü": /karides|kalamar/,
+  "Kabuklu deniz ürünü": /karides|kalamar|midye|ahtapot/,
   "Susam": /tahin|humus|susam/,
   "Yer fıstığı": /fıstık ezmesi/,
   "Kuruyemiş": /ceviz|badem|fındık|antep fıstığı/,
@@ -594,3 +594,89 @@ function askSelected() {
   $("ai-question").scrollIntoView({ behavior: "smooth", block: "center" });
   askAI();
 }
+
+// === Yeni tarifler ===
+const MORE2 = {
+"Tatlı|🍰": `Aşure|Buğday,Nohut,Kuru fasulye,Şeker|Ayrı ayrı haşla, şeker ve kuru meyveyle kaynat.
+Ayva Tatlısı|Ayva,Şeker,Kaymak|Şekerli suda kısık ateşte yumuşat.
+Güllaç|Güllaç yaprağı,Süt,Ceviz|Yaprakları ılık şekerli sütle ıslat, ceviz serp.
+Kadayıf Muhallebi|Tel kadayıf,Süt,Nişasta|Kadayıfı kavur, muhallebiyle katla.
+Hindistan Cevizli Toplar|Bisküvi,Süt,Hindistan cevizi|Yoğur, yuvarla, soğut.
+İncir Uyutması|Süt,Kuru incir|Ilık süte incir ekle, mayalanınca soğut.
+Limonlu Kup|Bisküvi,Labne,Limon|Kat kat diz, soğut.
+Portakallı Kek|Un,Yumurta,Portakal|Çırp, 180°C'de 35 dk pişir.
+Havuçlu Tarçınlı Kek|Un,Yumurta,Havuç|Çırp, 180°C'de 40 dk pişir.
+Sup Tangle|Bisküvi,Süt,Kakao|Kakaolu muhallebiyi bisküvinin üstüne dök.
+Armut Tatlısı|Armut,Şeker,Tarçın|Az suda yumuşayana kadar pişir.
+Kayısı Tatlısı|Kuru kayısı,Kaymak,Badem|Kayısıyı şerbette pişir, doldur.
+Lokma|Un,Maya,Şeker|Mayalı hamuru kızart, şerbete at.
+Meyveli Dondurma|Muz,Çilek,Yoğurt|Dondurulmuş meyveyi yoğurtla çek.`,
+"İçecek|🥤": `Ahududulu Limonata|Ahududu,Limon,Şeker|Ezip limonatayla karıştır.
+Ananas Smoothie|Ananas,Yoğurt,Bal|Blenderdan geçir.
+Ayva Yaprağı Çayı|Ayva yaprağı,Su|Temiz yaprakları 10 dk demle.
+Buzlu Şeftali Çayı|Şeftali,Siyah çay,Limon|Demle, meyve ekle, soğut.
+Karpuz Suyu|Karpuz,Nane,Limon|Blenderdan geçir, soğuk iç.
+Kavunlu Süt|Kavun,Süt|Blenderdan geçir, bekletmeden iç.
+Mandalina Suyu|Mandalina|Sık ve hemen iç.
+Mangolu Lassi|Mango,Yoğurt,Süt|Blenderdan geçir.
+Nar Suyu|Nar|Taneleri sık, süz.
+Reyhan Şerbeti|Reyhan,Limon,Şeker|Demle, süz, soğut.
+Salatalıklı Nane Suyu|Salatalık,Nane,Limon|Dilimle, suda dolapta beklet.
+Vişne Kompostosu|Vişne,Şeker,Su|Kaynat, soğut.
+Yeşil Smoothie|Ispanak,Elma,Muz|Suyla blenderdan geçir.
+Zencefilli Bal Çayı|Zencefil,Limon,Bal|Sıcak suda demle. Bal 1 yaş altına verilmez.`,
+"Ana yemek|🍽️": `Ahtapot Salatalı Tabak|Ahtapot,Limon,Maydanoz|Yumuşayana kadar haşla, doğra.
+Bamya Yemeği|Bamya,Domates,Limon|Soğanla kavur, limonlu suda pişir.
+Ciğer Tava|Ciğer,Un,Soğan|Unla, tamamen pişene kadar kızart.
+Etli Lahana Sarması|Lahana,Kıyma,Pirinç|Sar, kıyma tamamen pişene kadar kaynat.
+Kolokas Yahnisi|Kolokas,Kuşbaşı et,Domates|Kolokası kırarak doğra, etle iyice pişir.
+Molehiya|Molehiya,Tavuk,Limon|Tavuğu pişir, yaprağı ekleyip kısık ateşte kaynat.
+Midye Buğulama|Midye,Domates,Sarımsak|Kapağı kapalı pişir; açılmayanları at.
+Karnabahar Graten|Karnabahar,Süt,Kaşar|Haşla, sosla fırınla.
+Pazı Kavurma|Pazı,Soğan,Yumurta|Kavur, yumurtayı kırıp pişir.
+Semizotu Yemeği|Semizotu,Domates,Pirinç|Az suda pişir.
+Hindi Sote|Hindi,Biber,Mantar|Tamamen pişene kadar sotele.
+Tatlı Patates Fırın|Tatlı patates,Beyaz peynir|Fırınla, peynir doldur.`,
+"Çorba|🍲": `Havuç Zencefil Çorbası|Havuç,Zencefil,Soğan|Haşla, blenderdan geçir.
+Karnabahar Çorbası|Karnabahar,Süt,Soğan|Haşla, sütle çek.
+Pırasa Patates Çorbası|Pırasa,Patates|Haşla, ez.`,
+"Salata|🥗": `Börülce Salatası|Börülce,Sarımsak,Limon|Haşla, limonlu sosla karıştır.
+Narlı Roka Salatası|Roka,Nar,Ceviz|Karıştır, zeytinyağı ekle.
+Pancar Salatası|Kırmızı pancar,Yoğurt,Sarımsak|Haşla, rendele, karıştır.`
+};
+Object.entries(MORE2).forEach(([key, text]) => text.split("\n").forEach(l => addRecipe(l, ...key.split("|"))));
+
+// === Alfabetik sıralama (Türkçe) ===
+const tr = (a, b) => a.localeCompare(b, "tr");
+const byName = (a, b) => tr(a.name, b.name);
+
+renderRecipes = function () {
+  const q = $("search").value.toLocaleLowerCase("tr");
+  const list = recipes.filter(r => (category === "Tümü" || r.cat === category) &&
+    (r.name + " " + r.ingredients.join(" ")).toLocaleLowerCase("tr").includes(q)).sort(byName);
+  $("chips").innerHTML = ["Tümü", ...[...new Set(recipes.map(r => r.cat))].sort(tr)]
+    .map(c => `<button class="${c === category ? "on" : ""}" onclick="category='${c}';renderRecipes()">${c}</button>`).join("");
+  $("recipe-list").innerHTML = list.length ? list.map(r => card(r)).join("") : "<p>Tarif bulunamadı.</p>";
+};
+renderFavs = function () {
+  const list = recipes.filter(r => favs.includes(r.name)).sort(byName);
+  $("fav-list").innerHTML = list.length ? list.map(r => card(r)).join("") : "<p>Henüz favorin yok.</p>";
+};
+const baseShop = renderShop;
+renderShop = function () { shop.sort(tr); baseShop(); };
+
+const known = Object.values(PANTRY_GROUPS).flatMap(t => t.split(","));
+const allGroups = { ...PANTRY_GROUPS, "🧂 Diğer": [...new Set(recipes.flatMap(r => r.ingredients))].filter(i => !known.includes(i)).join(",") };
+const label = t => t.slice(t.indexOf(" ") + 1);
+$("ingredient-list").innerHTML = Object.entries(allGroups).sort((a, b) => tr(label(a[0]), label(b[0]))).map(([title, text]) =>
+  `<details><summary>${title}</summary>${[...new Set(text.split(","))].sort(tr).map(i => `<label><input type="checkbox" value="${i}"> ${i}</label>`).join("")}</details>`).join("");
+
+// Güvenlik sayfasındaki başlıklar ve sorular
+const blocks = [...$("safety").querySelectorAll("h3")].map(h => {
+  const items = [];
+  for (let e = h.nextElementSibling; e && e.tagName === "DETAILS" && !e.textContent.includes("Alerjenler"); e = e.nextElementSibling) items.push(e);
+  return { h, items: items.sort((a, b) => tr(a.querySelector("summary").textContent, b.querySelector("summary").textContent)) };
+}).sort((a, b) => tr(label(a.h.textContent), label(b.h.textContent)));
+blocks.forEach(b => [b.h, ...b.items].forEach(e => $("safety").insertBefore(e, $("safety").querySelector(".note"))));
+
+renderRecipes(); renderFavs(); renderShop();
