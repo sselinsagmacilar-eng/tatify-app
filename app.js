@@ -389,3 +389,8 @@ async function askAI() {
   }
   button.disabled = false;
 }
+
+// Logo: üst başlık, sekme simgesi ve telefon ana ekran simgesi
+document.querySelector(".brand-logo").innerHTML = `<img src="logo.png" alt="Tatify logosu" style="width:100%;height:100%;border-radius:50%">`;
+document.querySelector(".brand-logo").style.cssText = "width:72px;height:72px;background:none";
+document.head.insertAdjacentHTML("beforeend", `<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">`);
