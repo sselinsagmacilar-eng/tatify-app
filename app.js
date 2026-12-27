@@ -117,20 +117,21 @@ details.food-card p{line-height:1.5}
 
 // Alerjenler: malzeme ve yapılış metninden bulunur
 const ALLERGENS = {
-  "Süt": /süt|yoğurt|yoğurd|peynir|hellim|ayran|tarhana|kaşar|krema|labne|tereyağ|çikolata/,
+  "Süt": /süt|kefir|yoğurt|yoğurd|peynir|hellim|ayran|tarhana|kaşar|krema|labne|tereyağ|çikolata/,
   "Yumurta": /yumurta/,
-  "Gluten": /(^|[^a-zçğıöşü])(un|unu|unla)([^a-zçğıöşü]|$)|makarna|bulgur|erişte|şehriye|tarhana|ekme[kğ]|lavaş|yufka|milföy|bazlama|bisküvi|irmik|yulaf|soya sosu/,
-  "Balık": /ton balığı|somon|levrek/,
-  "Kabuklu deniz ürünü": /karides/,
+  "Gluten": /(^|[^a-zçğıöşü])(un|unu|unla|unlu)([^a-zçğıöşü]|$)|makarna|bulgur|erişte|şehriye|tarhana|ekme[kğ]|lavaş|yufka|milföy|bazlama|bisküvi|irmik|yulaf|soya sosu|kuskus|simit|noodle|tortilla|kefirli ekmek/,
+  "Balık": /ton balığı|somon|levrek|hamsi|palamut|çupra/,
+  "Kereviz": /kereviz/,
+  "Kabuklu deniz ürünü": /karides|kalamar/,
   "Susam": /tahin|humus|susam/,
   "Yer fıstığı": /fıstık ezmesi/,
-  "Kuruyemiş": /ceviz|badem|fındık/,
+  "Kuruyemiş": /ceviz|badem|fındık|antep fıstığı/,
   "Soya": /soya|tofu/,
   "Hardal": /hardal/
 };
 const CHECK = /köri|humus|soya|tofu|sütü|tarhana|erişte|tahin|fıstık|sucuk|bisküvi|çikolata|salça|hardal|lavaş|bazlama|yufka|milföy|ekme[kğ]|ton balığı|vanilya/;
 function allergens(r) {
-  const text = (r.name + " " + r.ingredients.join(" ") + " " + r.steps).toLocaleLowerCase("tr").replace(/(soya|badem|yulaf) süt[a-zçğıöşü]*/g, "$1 içeceği");
+  const text = (r.name + " " + r.ingredients.join(" ") + " " + r.steps).toLocaleLowerCase("tr").replace(/(soya|badem|yulaf) (süt|yoğur)[a-zçğıöşü]*/g, "$1 içeceği");
   const found = Object.keys(ALLERGENS).filter(a => ALLERGENS[a].test(text));
   return `<p><b>⚠️ Alerjenler:</b> ${found.join(", ") || "Listelenen malzemelerde yaygın alerjen görünmüyor"}</p>` +
     (CHECK.test(text) ? "<p><small>Hazır ürünlerin etiketini kontrol et; gizli veya eser miktarda alerjen olabilir.</small></p>" : "");
@@ -422,5 +423,119 @@ function showDay(id, d) {
   const p = PLANS[id], list = recipes.slice(extraStart).filter(r => r.cat === p.cat);
   $(id + "-days").innerHTML = DAYS.map((name, i) => `<button class="${i === d ? "on" : ""}" onclick="showDay('${id}',${i})">${name}</button>`).join("");
   $(id + "-meals").innerHTML = ["Kahvaltı","Öğle","Akşam","Ara öğün"].map((m, i) => `<h3>${m}</h3>${card(list[p.days[d][i]])}`).join("");
+}
+renderRecipes();
+
+// === Büyük tarif paketi: "Ad|Malzemeler|Yapılış" ===
+const MORE = {
+"Kahvaltı|🍳": `Kuymak|Mısır unu,Tereyağı,Kaşar|Unu yağda kavur, sıcak su ekle, peyniri eritip uzat.
+Kaşarlı Yumurta Yuvası|Ekmek,Yumurta,Kaşar|Ekmeğin ortasını oy, yumurta kır, kaşarla tavada pişir.
+Patatesli Gözleme|Lavaş,Patates,Soğan|Haşlanmış patates harcını lavaşa sar, kızart.
+Pişi|Un,Yoğurt,Kabartma tozu|Yumuşak hamur yap, küçük parçaları kızgın yağda pişir.
+Yumurtalı Simit|Simit,Yumurta,Kaşar|Simidin ortasına yumurta kır, kaşar serpip kapalı pişir.
+Waffle|Un,Süt,Yumurta|Hamuru çırp, waffle makinesinde pişir.`,
+"Ana yemek|🍽️": `Karnıyarık|Patlıcan,Kıyma,Domates|Patlıcanı kızart, pişmiş kıymayla doldur, fırınla.
+İmam Bayıldı|Patlıcan,Soğan,Domates|Soğanlı harcı közlenmiş patlıcana doldur, pişir.
+Mantı Usulü Makarna|Makarna,Kıyma,Yoğurt|Kıymayı tamamen kavur, makarnaya koy, sarımsaklı yoğurt ekle.
+Hünkar Usulü Tavuk|Tavuk,Patlıcan,Süt|Tavuğu sotele, közlenmiş patlıcanlı, unlu ve sütlü beşamel üstünde sun.
+Tavuklu Bulgur Pilavı|Tavuk,Bulgur,Biber|Tavuğu pişir, bulgur ve sıcak su ekleyip demlendir.
+Etli Nohut|Kuşbaşı et,Nohut,Salça|Eti yumuşayana kadar pişir, haşlanmış nohut ekle.
+Orman Kebabı|Kuşbaşı et,Patates,Bezelye|Eti pişir, sebzeleri ekleyip kısık ateşte tut.
+İzmir Köfte|Kıyma,Patates,Domates|Köfte ve patatesi domates soslu tepside tamamen pişir.
+Kadınbudu Köfte|Kıyma,Pirinç,Yumurta|Pişmiş kıyma ve pirinçle yoğur, yumurtaya bulayıp kızart.
+Fırında Hamsi|Hamsi,Mısır unu,Limon|Una bula, 200°C'de tamamen pişir.
+Kızarmış Palamut|Palamut,Un,Limon|Dilimleri unla, içi 63°C olana kadar pişir.
+Fırında Çupra|Çupra,Domates,Limon|Sebzeyle 200°C'de fırınla.
+Kalamar Tava|Kalamar,Un,Limon|Halkaları unla, kısa sürede kızart.
+Alfredo Makarna|Makarna,Krema,Kaşar|Kremada peyniri erit, makarnayla karıştır.
+Arabiata Makarna|Makarna,Domates,Pul biber|Acılı domates sosunu makarnaya kat.
+Kuskus Pilavı|Kuskus,Tereyağı,Domates|Kuskusu kavur, sıcak suyla demlendir.
+Sebzeli Noodle|Noodle,Biber,Soya sosu|Sebzeyi yüksek ateşte sotele, noodle ve sos ekle.
+Tavuk Fajita|Tortilla,Tavuk,Biber|Tavuk ve biberi pişir, tortillaya sar.
+Fırın Sebze Graten|Kabak,Patates,Kaşar|Dilimleri diz, kaşar serpip fırınla.`,
+"Çorba|🍲": `Ezogelin Çorbası|Kırmızı mercimek,Bulgur,Salça|Hepsini haşla, naneli yağ gezdir.
+Tavuk Suyu Çorbası|Tavuk,Şehriye,Limon|Tavuğu haşla, didikle, şehriye ekle.
+Kremalı Kereviz Çorbası|Kereviz,Patates,Süt|Haşla, sütle blenderdan geçir.
+Düğün Çorbası|Kuşbaşı et,Yoğurt,Un|Et suyunu yoğurtlu terbiyeyle kaynat.
+Soğan Çorbası|Soğan,Un,Ekmek|Soğanı karamelize et, un ve su ekle, kıtır ekmekle sun.`,
+"Salata|🥗": `Kısır|Bulgur,Salça,Maydanoz|Bulguru şişir, salça ve yeşillikle yoğur.
+Gavurdağı Salatası|Domates,Soğan,Ceviz|Minik doğra, nar ekşisi ekle.
+Piyaz|Kuru fasulye,Soğan,Maydanoz|Haşlanmış fasulyeyi limonla karıştır.
+Sezar Usulü Salata|Marul,Tavuk,Ekmek|Pişmiş tavuk ve kıtır ekmeği yoğurt sosuyla karıştır.
+Karpuz Peynir Salatası|Karpuz,Peynir,Nane|Küp doğra, nane serp.`,
+"Tatlı|🍰": `Revani|İrmik,Yumurta,Yoğurt|Keki pişir, ılık şerbet dök.
+Kazandibi Kolay|Süt,Pirinç unu,Şeker|Muhallebinin altını tavada karamelize et.
+Brownie|Çikolata,Yumurta,Un|Eriyen çikolatayla çırp, 180°C'de 25 dk pişir.
+Islak Kurabiye|Un,Tereyağı,Kakao|Şekil verip pişir, kakaolu sosa batır.
+Trileçe Kolay|Bisküvi,Süt,Krema|Bisküvileri sütlü karışımla ıslat, krema sür, soğut.
+Elmalı Tart|Milföy,Elma,Tarçın|Milföye elma diz, tarçın serp, fırınla.
+Antep Fıstıklı Yoğurt Tatlısı|Yoğurt,Bal,Antep fıstığı|Süzme yoğurda bal ve fıstık ekle.`,
+"İçecek|🥤": `Salep Usulü Süt|Süt,Nişasta,Tarçın|Karıştırarak koyulaşana kadar ısıt.
+Elma Tarçın Çayı|Elma,Tarçın,Su|10 dk kaynatıp süz.
+Naneli Ayran|Yoğurt,Nane,Su|Blenderdan geçir.
+Kefirli Meyve Smoothie|Kefir,Muz,Çilek|Blenderdan geçir.`
+};
+// Diyet ve Vegan ek tarifleri: her satır grubu kahvaltı, öğle, akşam, ara öğün (3'er tarif)
+const EXTRA = {
+diet: `Yulaflı Peynirli Krep|Yulaf,Yumurta,Lor peyniri|Yulaf ve yumurtayı çırp, pişir, lorla doldur.
+Menemen Hafif|Yumurta,Domates,Biber|1 tk yağla pişir.
+Kefirli Yulaf|Kefir,Yulaf,Elma|Karıştırıp 10 dk beklet.
+Tavuklu Bulgur Kasesi|Tavuk,Bulgur,Marul|Izgara tavuğu 3 yk bulgur ve yeşillikle birleştir.
+Zeytinyağlı Enginar|Enginar,Havuç,Bezelye|Limonlu suyla yumuşayana kadar pişir.
+Kinoalı Yumurta Salatası|Kinoa,Yumurta,Maydanoz|Haşlayıp karıştır.
+Buğulama Çupra|Çupra,Domates,Limon|Kapalı tavada tamamen pişir.
+Kıymalı Kabak Dolması|Kabak,Kıyma,Yoğurt|Yağsız kıymayla doldur, tamamen pişir.
+Mantarlı Tavuk Sote|Tavuk,Mantar,Biber|Tavuk tamamen pişene kadar sotele.
+Havuç ve Humus|Havuç,Humus|Havuç çubuklarını humusa batır.
+Lorlu Meyve|Lor peyniri,Çilek,Ceviz|Kaseye diz.
+Ev Yapımı Yoğurtlu Dondurma|Yoğurt,Muz|Ezip dondur.`,
+vegan: `Nohut Unlu Omlet|Nohut unu,Domates,Ispanak|Unu suyla çırp, sebzeyle tavada iyice pişir.
+Fıstık Ezmeli Elma Tost|Ekmek,Fıstık ezmesi,Elma|Sürüp dilim elma diz.
+Soya Yoğurtlu Granola|Soya yoğurdu,Yulaf,Çilek|Kaseye kat kat koy.
+Falafel Dürüm|Nohut,Maydanoz,Lavaş|Islatılmış nohudu baharatla çek, iyice pişir, lavaşa sar.
+Zeytinyağlı Barbunya|Barbunya,Havuç,Domates|Yumuşayana kadar pişir.
+Etsiz Çiğ Köfte|Bulgur,Salça,Marul|Bulguru salça ve baharatla yoğur, marulla sun.
+Mantarlı Vegan Risotto|Pirinç,Mantar,Soğan|Sıcak sebze suyunu azar azar ekle.
+Sebzeli Bulgur Güveci|Bulgur,Patlıcan,Biber|Tencerede demlendir.
+Mercimek Köftesi|Kırmızı mercimek,Bulgur,Salça|Pişen mercimekte bulguru şişir, yoğur.
+Kavrulmuş Nohut|Nohut,Pul biber|Fırında çıtırlaştır.
+Badem Sütlü Chia Puding|Chia,Badem sütü,Muz|Gece buzdolabında beklet.
+Hurmalı Yulaf Barı|Hurma,Yulaf,Fındık|Robottan geçir, bastır, soğut.`
+};
+const addRecipe = (line, cat, emoji) => {
+  const [name, ing, steps] = line.split("|");
+  const r = { name, cat, emoji, ingredients: ing.split(","), steps };
+  recipes.push(r);
+  return r;
+};
+Object.entries(MORE).forEach(([key, text]) => text.split("\n").forEach(l => addRecipe(l, ...key.split("|"))));
+
+// Menüler: her öğünün havuzu büyür, günler havuzdan sırayla seçer
+const POOLS = {};
+Object.entries(EXTRA).forEach(([id, text]) => {
+  const cat = PLANS[id].cat, base = recipes.slice(extraStart).filter(r => r.cat === cat).slice(0, 14);
+  const pools = [base.slice(0, 4), base.slice(4, 8), base.slice(8, 12), base.slice(12)];
+  text.split("\n").forEach((l, i) => pools[Math.floor(i / 3)].push(addRecipe(l, cat, cat === "Vegan" ? "🌱" : "🥗")));
+  POOLS[id] = pools;
+});
+showDay = (id, d) => {
+  $(id + "-days").innerHTML = DAYS.map((name, i) => `<button class="${i === d ? "on" : ""}" onclick="showDay('${id}',${i})">${name}</button>`).join("");
+  $(id + "-meals").innerHTML = ["Kahvaltı","Öğle","Akşam","Ara öğün"].map((m, i) => `<h3>${m}</h3>${card(POOLS[id][i][d % POOLS[id][i].length])}`).join("");
+};
+Object.keys(POOLS).forEach(id => showDay(id, (dayNo + 3) % 7));
+
+// Ne Pişirsem: tüm malzemeler, malzeme süzme ve Mutfağım'dan seçme
+const every = [...new Set(recipes.flatMap(r => r.ingredients))].sort((a, b) => a.localeCompare(b, "tr"));
+$("ingredient-list").innerHTML = every.map(i => `<label><input type="checkbox" value="${i}"> ${i}</label>`).join("");
+$("ingredient-list").insertAdjacentHTML("beforebegin", `<button class="main-button" onclick="usePantry()">🧊 Mutfağımdakileri seç</button>`);
+$("own").placeholder = "Malzeme ara veya yaz (örn. enginar)";
+$("own").addEventListener("input", () => {
+  const q = $("own").value.trim().toLocaleLowerCase("tr");
+  document.querySelectorAll("#ingredient-list label").forEach(l => l.style.display = l.textContent.toLocaleLowerCase("tr").includes(q) ? "" : "none");
+});
+function usePantry() {
+  const have = pantry.filter(p => !status(p.d).startsWith("⛔")).map(p => p.n.toLocaleLowerCase("tr"));
+  document.querySelectorAll("#ingredient-list input").forEach(i => i.checked = have.includes(i.value.toLocaleLowerCase("tr")));
+  findRecipes();
 }
 renderRecipes();
