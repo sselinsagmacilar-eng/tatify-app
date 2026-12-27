@@ -119,17 +119,18 @@ details.food-card p{line-height:1.5}
 const ALLERGENS = {
   "Süt": /süt|yoğurt|yoğurd|peynir|hellim|ayran|tarhana|kaşar|krema|labne|tereyağ|çikolata/,
   "Yumurta": /yumurta/,
-  "Gluten": /(^|[^a-zçğıöşü])(un|unu|unla)([^a-zçğıöşü]|$)|makarna|bulgur|erişte|şehriye|tarhana|ekme[kğ]|lavaş|yufka|milföy|bazlama|bisküvi|irmik|yulaf/,
-  "Balık": /ton balığı|somon/,
+  "Gluten": /(^|[^a-zçğıöşü])(un|unu|unla)([^a-zçğıöşü]|$)|makarna|bulgur|erişte|şehriye|tarhana|ekme[kğ]|lavaş|yufka|milföy|bazlama|bisküvi|irmik|yulaf|soya sosu/,
+  "Balık": /ton balığı|somon|levrek/,
   "Kabuklu deniz ürünü": /karides/,
-  "Susam": /tahin/,
+  "Susam": /tahin|humus|susam/,
   "Yer fıstığı": /fıstık ezmesi/,
-  "Kuruyemiş": /ceviz/,
+  "Kuruyemiş": /ceviz|badem|fındık/,
+  "Soya": /soya|tofu/,
   "Hardal": /hardal/
 };
-const CHECK = /tarhana|erişte|tahin|fıstık|sucuk|bisküvi|çikolata|salça|hardal|lavaş|bazlama|yufka|milföy|ekme[kğ]|ton balığı|vanilya/;
+const CHECK = /köri|humus|soya|tofu|sütü|tarhana|erişte|tahin|fıstık|sucuk|bisküvi|çikolata|salça|hardal|lavaş|bazlama|yufka|milföy|ekme[kğ]|ton balığı|vanilya/;
 function allergens(r) {
-  const text = (r.name + " " + r.ingredients.join(" ") + " " + r.steps).toLocaleLowerCase("tr");
+  const text = (r.name + " " + r.ingredients.join(" ") + " " + r.steps).toLocaleLowerCase("tr").replace(/(soya|badem|yulaf) süt[a-zçğıöşü]*/g, "$1 içeceği");
   const found = Object.keys(ALLERGENS).filter(a => ALLERGENS[a].test(text));
   return `<p><b>⚠️ Alerjenler:</b> ${found.join(", ") || "Listelenen malzemelerde yaygın alerjen görünmüyor"}</p>` +
     (CHECK.test(text) ? "<p><small>Hazır ürünlerin etiketini kontrol et; gizli veya eser miktarda alerjen olabilir.</small></p>" : "");
@@ -171,7 +172,7 @@ function renderRecipes() {
   const q = $("search").value.toLocaleLowerCase("tr");
   const list = recipes.filter(r => (category === "Tümü" || r.cat === category) &&
     (r.name + " " + r.ingredients.join(" ")).toLocaleLowerCase("tr").includes(q));
-  $("chips").innerHTML = ["Tümü", "Kahvaltı", "Ana yemek", "Çorba", "Salata", "Tatlı", "İçecek"]
+  $("chips").innerHTML = ["Tümü", "Kahvaltı", "Ana yemek", "Çorba", "Salata", "Tatlı", "İçecek", "Diyet", "Vegan"]
     .map(c => `<button class="${c === category ? "on" : ""}" onclick="category='${c}';renderRecipes()">${c}</button>`).join("");
   $("recipe-list").innerHTML = list.length ? list.map(r => card(r)).join("") : "<p>Tarif bulunamadı. Başka bir kelime dene.</p>";
 }
@@ -394,3 +395,32 @@ async function askAI() {
 document.querySelector(".brand-logo").innerHTML = `<img src="logo.png" alt="Tatify logosu" style="width:100%;height:100%;border-radius:50%">`;
 document.querySelector(".brand-logo").style.cssText = "width:72px;height:72px;background:none";
 document.head.insertAdjacentHTML("beforeend", `<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">`);
+
+// === Diyet ve Vegan menüler ===
+const extraStart = recipes.length;
+[["Meyveli Yoğurt Kasesi","Diyet","🥣","Yoğurt,Yulaf,Çilek","1 kase yoğurt + 3 yk yulaf + 1 avuç meyve. 10 dk beklet."],["Sebzeli Omlet","Diyet","🍳","Yumurta,Ispanak,Mantar","Mantar ve ıspanağı 1 tk yağda sotele, 2 yumurtayı dök, kapalı pişir."],["Lorlu Tam Buğday Tost","Diyet","🥪","Ekmek,Lor peyniri,Domates","2 dilim tam buğday ekmeğine 3 yk lor ve domates koy, tostla."],["Haşlanmış Yumurta Tabağı","Diyet","🥚","Yumurta,Salatalık,Domates","2 yumurtayı 10 dk haşla, bol söğüşle servis et."],["Izgara Tavuklu Salata","Diyet","🥗","Tavuk,Marul,Salatalık","150 g tavuğu tamamen pişene kadar ızgara yap, yeşillik, 1 tk zeytinyağı ve limonla karıştır."],["Yoğurtlu Nohut Kasesi","Diyet","🥙","Nohut,Yoğurt,Maydanoz","1 su b. haşlanmış nohudu yoğurt, maydanoz ve pul biberle karıştır."],["Ton Balıklı Yeşil Salata","Diyet","🐟","Ton balığı,Marul,Limon","Süzülmüş ton balığını yeşillik ve limonla karıştır."],["Sebzeli Mercimek Kasesi","Diyet","🥘","Yeşil mercimek,Havuç,Kabak","Yarım su b. mercimeği haşla, sotelenmiş sebzeyle karıştır."],["Fırında Levrek ve Sebze","Diyet","🐟","Levrek,Kabak,Limon","Sebzeyle tepsiye diz, 200°C'de balık içte 63°C olana kadar (yaklaşık 20-25 dk) pişir."],["Fırında Sebzeli Tavuk","Diyet","🍗","Tavuk,Brokoli,Havuç","1 yk zeytinyağıyla harmanla, 200°C'de tavuk 74°C olana kadar pişir."],["Fırında Hindi Köfte","Diyet","🧆","Hindi kıyma,Soğan,Yulaf","Yoğur, şekil ver, 200°C'de içte 74°C olana kadar pişir."],["Yoğurtlu Kabak Yemeği","Diyet","🍲","Kabak,Yoğurt,Dereotu","Kabağı az yağda pişir, soğutup yoğurt ve dereotuyla karıştır."],["Tarçınlı Elma ve Badem","Diyet","🍎","Elma,Badem,Tarçın","1 elmayı dilimle, 8-10 badem ve tarçınla ye."],["Yoğurtlu Salatalık Kasesi","Diyet","🥒","Yoğurt,Salatalık,Nane","Doğra, karıştır, soğuk ye."],["Muzlu Yulaf Kavanozu","Vegan","🥣","Yulaf,Soya sütü,Muz","4 yk yulaf + 1 su b. kalsiyum ilaveli soya sütü. Buzdolabında gece beklet, muz ekle."],["Avokadolu Nohutlu Ekmek","Vegan","🥑","Ekmek,Avokado,Nohut","Nohudu avokadoyla ez, limonla tatlandırıp ekmeğe sür."],["Tofu Çırpması","Vegan","🍳","Tofu,Domates,Ispanak","Sert tofuyu ufala, zerdeçalla sotele, sebzeleri ekle."],["Vegan Muzlu Pankek","Vegan","🥞","Muz,Yulaf,Badem sütü","Blenderdan geçir, yağlanmış tavada kısık ateşte iki yüzünü pişir."],["Humuslu Sebze Dürüm","Vegan","🥙","Lavaş,Humus,Havuç","Humusu sür, havuç ve yeşillik koyup sar."],["Kinoalı Nohut Salatası","Vegan","🥗","Kinoa,Nohut,Salatalık","Kinoayı yıka, 15 dk haşla, soğut; limon ve zeytinyağıyla karıştır."],["Fasulyeli Meksika Kasesi","Vegan","🌯","Kuru fasulye,Pirinç,Mısır","Haşlanmış fasulye, pilav ve mısırı domates ve kimyonla birleştir."],["Sebzeli Mercimek Güveç","Vegan","🍲","Yeşil mercimek,Patates,Domates","Soğanla kavur, sıcak su ekle, yumuşayana kadar pişir."],["Mercimek Soslu Makarna","Vegan","🍝","Makarna,Kırmızı mercimek,Domates","Mercimeği domatesle yumuşayana kadar pişir, makarnaya sos yap."],["Nohutlu Sebze Köri","Vegan","🍛","Nohut,Patates,Köri","Sebzeyi kavur, köri, nohut ve su ekleyip 25 dk pişir."],["Soya Soslu Tofu Sote","Vegan","🥦","Tofu,Brokoli,Soya sosu","Tofuyu kızart, brokoli ve soya sosunu ekle."],["Fırın Patates ve Humus","Vegan","🥔","Patates,Humus,Maydanoz","Patatesi 200°C'de yumuşayana kadar pişir, humusla doldur."],["Kakaolu Muz Dondurması","Vegan","🍫","Muz,Kakao,Badem sütü","Donmuş muzu kakao ve az badem sütüyle blenderdan geçir."],["Cevizli Hurma Topları","Vegan","🌰","Hurma,Ceviz,Kakao","Çekirdeksiz hurma ve cevizi robottan geçir, yuvarla, soğut."]].forEach(([name, cat, emoji, ing, steps]) => recipes.push({ name, cat, emoji, ingredients: ing.split(","), steps }));
+const PLANS = {
+  diet: { title: "Diyet Menü 🥗", cat: "Diyet", days: [[0,4,9,12],[1,5,8,13],[2,6,10,12],[3,7,11,13],[0,5,9,12],[1,4,8,13],[2,7,10,12]],
+    note: "Dengeli ve hafif öğün örneğidir, kişiye özel diyet değildir. Porsiyon ihtiyacı kişiden kişiye değişir. Hamilelik, emzirme, diyabet, böbrek hastalığı gibi durumlarda veya 18 yaş altında diyetisyene ya da doktora danış.",
+    tips: ["Tabağın yarısı sebze, dörtte biri protein, dörtte biri tahıl olsun.","Öğün atlama; gün içinde su iç.","Yağı kaşıkla ölç, kızartma yerine fırın ve ızgarayı seç.","Pişmiş yemeği 2 saat içinde buzdolabına koy."] },
+  vegan: { title: "Vegan Menü 🌱", cat: "Vegan", days: [[0,4,9,12],[1,5,8,13],[2,6,10,12],[3,7,11,13],[0,5,9,13],[2,4,8,12],[1,6,10,13]],
+    note: "Vegan beslenmede B12 vitamini takviyesi veya zenginleştirilmiş ürün gerekir. D vitamini, iyot, demir, kalsiyum ve omega-3 için diyetisyene danış.",
+    tips: ["Her gün baklagil, tofu veya soya ürünü ekle.","Demirli besinleri limon veya biber gibi C vitaminiyle ye.","Kalsiyum ilaveli bitkisel süt seç.","Kuru baklagili ıslat, suyunu dök ve iyice pişir.","Hazır ürünlerin etiketinde süt, yumurta ve jelatin kontrolü yap."] }
+};
+const DAYS = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+Object.entries(PLANS).forEach(([id, p]) => {
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<section id="${id}" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>${p.title}</h2><p class="note">${p.note}</p>
+    <details class="food-card"><summary>💡 İpuçları</summary><p>• ${p.tips.join("<br>• ")}</p></details>
+    <div class="chips" id="${id}-days"></div><div id="${id}-meals"></div></section>`);
+  document.querySelector(".menu-grid").insertAdjacentHTML("beforeend",
+    `<button class="menu-card" onclick="showPage('${id}')"><span>${p.title.split(" ").pop()}</span><b>${p.cat} Menü</b><small>7 günlük plan</small></button>`);
+  showDay(id, (dayNo + 3) % 7);
+});
+function showDay(id, d) {
+  const p = PLANS[id], list = recipes.slice(extraStart).filter(r => r.cat === p.cat);
+  $(id + "-days").innerHTML = DAYS.map((name, i) => `<button class="${i === d ? "on" : ""}" onclick="showDay('${id}',${i})">${name}</button>`).join("");
+  $(id + "-meals").innerHTML = ["Kahvaltı","Öğle","Akşam","Ara öğün"].map((m, i) => `<h3>${m}</h3>${card(list[p.days[d][i]])}`).join("");
+}
+renderRecipes();
