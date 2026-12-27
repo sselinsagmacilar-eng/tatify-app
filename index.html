@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Tatify | Simple Food. Big Taste.</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">T</div>
+    <div>
+      <h1>TATIFY</h1>
+      <p>Simple Food. Big Taste.</p>
+    </div>
+  </div>
+  <button class="profile" onclick="showPage('profile')">♡</button>
+</header>
+
+<main>
+  <section id="home" class="page active">
+    <div class="hero">
+      <span class="eyebrow">WELCOME TO TATIFY</span>
+      <h2>Mutfağında<br>ne varsa! 🥕</h2>
+      <p>Az malzemeyle çok lezzet.<br>Daha az israf, daha güvenli mutfak.</p>
+      <button class="main-button" onclick="showPage('ingredients')">
+        Hadi bir şeyler pişirelim →
+      </button>
+    </div>
+
+    <h3 class="section-title">Bugün ne yapmak istersin?</h3>
+
+    <div class="menu-grid">
+      <button class="menu-card" onclick="showPage('ingredients')">
+        <span>🥕</span>
+        <b>Ne Pişirsem?</b>
+        <small>Elindeki malzemelerle</small>
+      </button>
+
+      <button class="menu-card" onclick="showPage('recipes')">
+        <span>🍳</span>
+        <b>Tarifler</b>
+        <small>3–5 malzemeli tarifler</small>
+      </button>
+
+      <button class="menu-card" onclick="showPage('menu')">
+        <span>🍽️</span>
+        <b>Günlük Menü</b>
+        <small>Bugün ne yesem?</small>
+      </button>
+
+      <button class="menu-card" onclick="showPage('pantry')">
+        <span>🧊</span>
+        <b>Mutfağım</b>
+        <small>Stoklarını takip et</small>
+      </button>
+
+      <button class="menu-card" onclick="showPage('safety')">
+        <span>🛡️</span>
+        <b>Food Safety</b>
+        <small>Güvenli gıda rehberi</small>
+      </button>
+
+      <button class="menu-card" onclick="showPage('cards')">
+        <span>🧠</span>
+        <b>Bilgi Kartları</b>
+        <small>Her gün yeni bir bilgi</small>
+      </button>
+    </div>
+  </section>
+
+  <section id="ingredients" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Mutfağında neler var? 🥕</h2>
+    <p>Malzemelerini seç, sana uygun tarifleri bulalım.</p>
+    <div id="ingredient-list" class="ingredients"></div>
+    <button class="main-button" onclick="findRecipes()">Tarifleri bul →</button>
+    <div id="ingredient-results"></div>
+  </section>
+
+  <section id="recipes" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Az malzemeli tarifler 🍳</h2>
+    <p>Basit malzemelerle hazırlanan lezzetler.</p>
+    <div id="recipe-list"></div>
+  </section>
+
+  <section id="menu" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Bugünün menüsü 🍽️</h2>
+    <div class="food-card">🥣 Kahvaltı – Yoğurtlu yulaf</div>
+    <div class="food-card">🍝 Öğle – Domatesli makarna</div>
+    <div class="food-card">🥔 Akşam – Patatesli yumurta</div>
+    <p class="note">Bu menü ilk prototip için örnektir. Kişiye özel planlama daha sonra eklenecek.</p>
+  </section>
+
+  <section id="pantry" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Akıllı Mutfağım 🧊</h2>
+    <p>Evindeki ürünleri kaydet ve israfı azalt.</p>
+    <input id="pantry-input" placeholder="Örn. yumurta, yoğurt, domates">
+    <button class="main-button" onclick="addPantry()">Ürün ekle +</button>
+    <div id="pantry-list"></div>
+  </section>
+
+  <section id="safety" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Food Safety Academy 🛡️</h2>
+    <p>Güvenli mutfak alışkanlıkları öğren.</p>
+    <div class="food-card">🧼 Hijyen ve temizlik</div>
+    <div class="food-card">🔪 Çapraz bulaşma</div>
+    <div class="food-card">🌡️ Sıcaklık kontrolü</div>
+    <div class="food-card">🧊 Güvenli çözdürme</div>
+    <div class="food-card">📋 HACCP temelleri</div>
+    <div class="food-card">🥡 Artan yemeklerin güvenliği</div>
+    <p class="note">Gıda güvenliği bilgileri yayın öncesinde güvenilir kaynaklarla doğrulanmalıdır.</p>
+  </section>
+
+  <section id="cards" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Günün bilgi kartı 🧠</h2>
+    <div class="flashcard">
+      <h3 id="question">Pişmiş pilav neden oda sıcaklığında uzun süre bekletilmemeli?</h3>
+      <p id="answer" class="hidden">
+        Bacillus cereus sporları pişirmeden sonra hayatta kalabilir.
+        Uygun olmayan sıcaklıkta bekleyen pilavda bakteriler çoğalabilir
+        ve bazı toksinler oluşabilir. Sonradan ısıtmak her riski ortadan kaldırmaz.
+      </p>
+      <button class="main-button" onclick="toggleAnswer()">Cevabı öğren</button>
+    </div>
+  </section>
+
+  <section id="profile" class="page">
+    <button class="back" onclick="showPage('home')">← Ana sayfa</button>
+    <h2>Tatify profilim ♡</h2>
+    <p>İleride kişisel menü tercihleri, bütçe, alerjenler ve hesap ayarları burada yer alacak.</p>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button onclick="showPage('home')">⌂<small>Ana sayfa</small></button>
+  <button onclick="showPage('ingredients')">🥕<small>Malzemeler</small></button>
+  <button onclick="showPage('recipes')">🍳<small>Tarifler</small></button>
+  <button onclick="showPage('pantry')">🧊<small>Mutfağım</small></button>
+  <button onclick="showPage('safety')">🛡️<small>Güvenlik</small></button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
